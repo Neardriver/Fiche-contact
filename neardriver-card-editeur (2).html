@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NearDriver — Personnaliser ma carte</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --or: #c9a96e;
+    --encre: #0e0c08;
+    --texte: #f7f4ee;
+    --subtexte: #c8c4b4;
+    --or-pale: #e8d5a8;
+    --surface: #1a1710;
+    --border: #c9a96e22;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--encre);
+    color: var(--texte);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* ── LAYOUT DEUX COLONNES ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 480px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ══════════════════════════════
+     COLONNE GAUCHE — APERÇU CARTE
+  ══════════════════════════════ */
+  .preview-col {
+    background: var(--encre);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .preview-label {
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--subtexte);
+    margin-bottom: 28px;
+  }
+
+  /* CARTE APERÇU — identique à la carte finale */
+  .card {
+    width: 100%;
+    max-width: 360px;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 1px;
+    background: var(--or);
+    margin: 0 auto 40px;
+  }
+
+  .brand { text-align: center; margin-bottom: 48px; }
+  .brand-name {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--or);
+  }
+  .brand-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--subtexte);
+    margin-top: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  .identity { text-align: center; margin-bottom: 52px; }
+  .driver-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--texte);
+    letter-spacing: 0.02em;
+    min-height: 52px;
+  }
+  .driver-name em { color: var(--or); font-style: italic; }
+  .driver-title {
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--subtexte);
+    margin-top: 16px;
+    min-height: 12px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 52px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #c9a96e40, transparent);
+  }
+  .divider-diamond {
+    width: 4px; height: 4px;
+    background: var(--or);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 48px; }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px 24px;
+    border: 1px solid;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: default;
+    width: 100%;
+    transition: all 0.3s ease;
+  }
+  .btn-primary { background: var(--or); border-color: var(--or); color: var(--encre); }
+  .btn-ghost { background: transparent; border-color: #c9a96e40; color: var(--or); }
+  .btn-outline { background: transparent; border-color: #f7f4ee20; color: var(--texte); }
+  .btn-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .details {
+    border-top: 1px solid #c9a96e20;
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 48px;
+  }
+  .detail-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .detail-label {
+    font-size: 8px; font-weight: 500;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--subtexte); white-space: nowrap;
+  }
+  .detail-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-weight: 300;
+    color: var(--texte); text-align: right;
+    min-height: 18px;
+  }
+  .detail-divider { flex: 1; height: 1px; background: #c9a96e15; align-self: center; min-width: 12px; }
+
+  .footer { text-align: center; }
+  .footer-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border: 1px solid #c9a96e20;
+  }
+  .footer-dot { width: 3px; height: 3px; background: var(--or); border-radius: 50%; flex-shrink: 0; }
+  .footer-text { font-size: 8px; font-weight: 400; letter-spacing: 0.25em; text-transform: uppercase; color: var(--subtexte); }
+
+  /* ══════════════════════════════
+     COLONNE DROITE — FORMULAIRE
+  ══════════════════════════════ */
+  .form-col {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 60px 52px;
+    overflow-y: auto;
+  }
+
+  .form-header { margin-bottom: 52px; }
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--texte);
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .form-title em { color: var(--or); font-style: italic; }
+  .form-subtitle {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--subtexte);
+    line-height: 1.7;
+  }
+
+  /* Sections formulaire */
+  .form-section { margin-bottom: 44px; }
+  .section-label {
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Toggles options */
+  .option-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .option-toggle:last-child { border-bottom: none; margin-bottom: 0; }
+  .option-info {}
+  .option-name {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--texte);
+    margin-bottom: 3px;
+  }
+  .option-desc {
+    font-size: 10px;
+    color: var(--subtexte);
+    font-weight: 300;
+  }
+
+  /* Switch toggle */
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: #2a2720;
+    border: 1px solid #c9a96e40;
+    transition: 0.3s;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    left: 3px; top: 3px;
+    background: var(--subtexte);
+    transition: 0.3s;
+  }
+  .switch input:checked + .slider { background: #c9a96e20; border-color: var(--or); }
+  .switch input:checked + .slider::before { transform: translateX(18px); background: var(--or); }
+
+  /* Champs de saisie */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .fields-grid.single { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field.hidden { display: none; }
+
+  .field label {
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--subtexte);
+  }
+
+  .field input, .field select {
+    background: #0e0c08;
+    border: 1px solid #c9a96e30;
+    color: var(--texte);
+    padding: 12px 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    width: 100%;
+  }
+  .field input::placeholder { color: #c8c4b450; }
+  .field input:focus, .field select:focus { border-color: var(--or); }
+
+  .field select { cursor: pointer; }
+
+  /* Section bouton téléchargement */
+  .download-section {
+    margin-top: 52px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 20px 32px;
+    background: var(--or);
+    border: none;
+    color: var(--encre);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-download:hover { background: var(--or-pale); }
+  .btn-download svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .download-note {
+    font-size: 10px;
+    color: var(--subtexte);
+    text-align: center;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview-col { display: none; }
+    .form-col { padding: 40px 24px; }
+    .fields-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ══ APERÇU LIVE ══ -->
+  <div class="preview-col">
+    <div class="preview-label">Aperçu en temps réel</div>
+    <div class="card">
+      <div class="brand">
+        <div class="brand-name">Near Driver</div>
+        <div class="brand-tagline">Votre chauffeur attitré · Your private driver</div>
+      </div>
+      <div class="identity">
+        <div class="driver-name" id="prev-name">Prénom <em>Nom</em></div>
+        <div class="driver-title" id="prev-title">Chauffeur privé · Île-de-France</div>
+      </div>
+      <div class="divider"><div class="divider-diamond"></div></div>
+      <div class="actions">
+        <div class="btn btn-primary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          Enregistrer le contact
+        </div>
+        <div class="btn btn-ghost" id="prev-wa">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Écrire sur WhatsApp
+        </div>
+        <div class="btn btn-outline" id="prev-call">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.07 6.07l1.16-1.16a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Appeler
+        </div>
+      </div>
+      <div class="details">
+        <div class="detail-row" id="prev-row-zone">
+          <span class="detail-label">Zone</span>
+          <div class="detail-divider"></div>
+          <span class="detail-value" id="prev-zone">Paris & Région parisienne</span>
+        </div>
+        <div class="detail-row" id="prev-row-langues">
+          <span class="detail-label">Langues</span>
+          <div class="detail-divider"></div>
+          <span class="detail-value" id="prev-langues">Français · Anglais</span>
+        </div>
+        <div class="detail-row" id="prev-row-vehicule">
+          <span class="detail-label">Véhicule</span>
+          <div class="detail-divider"></div>
+          <span class="detail-value" id="prev-vehicule">Mercedes Classe E</span>
+        </div>
+        <div class="detail-row" id="prev-row-dispo">
+          <span class="detail-label">Disponible</span>
+          <div class="detail-divider"></div>
+          <span class="detail-value" id="prev-dispo">7j/7 · 24h/24</span>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="footer-badge">
+          <div class="footer-dot"></div>
+          <span class="footer-text">Contact direct · Zéro commission</span>
+          <div class="footer-dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FORMULAIRE ══ -->
+  <div class="form-col">
+
+    <div class="form-header">
+      <div class="form-title">Personnalise<em>z</em><br>votre carte</div>
+      <div class="form-subtitle">Remplissez vos informations ci-dessous. L'aperçu se met à jour en temps réel. Téléchargez ensuite votre carte personnalisée.</div>
+    </div>
+
+    <!-- IDENTITÉ -->
+    <div class="form-section">
+      <div class="section-label">Identité</div>
+      <div class="fields-grid single" style="margin-bottom:16px">
+        <div class="field">
+          <label>Prénom</label>
+          <input type="text" id="f-prenom" placeholder="Jean" oninput="update()">
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0;margin-bottom:16px">
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">Nom de famille</div>
+            <div class="option-desc">Affiché en italique doré sur la carte</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-nom" checked onchange="toggleField('nom')"><span class="slider"></span></label>
+        </div>
+        <div class="field" id="wrap-nom">
+          <label>Nom</label>
+          <input type="text" id="f-nom" placeholder="Dupont" oninput="update()">
+        </div>
+      </div>
+      <div class="fields-grid single">
+        <div class="field">
+          <label>Titre / Spécialité (optionnel)</label>
+          <input type="text" id="f-titre" placeholder="Chauffeur privé · Île-de-France" oninput="update()">
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="form-section">
+      <div class="section-label">Contact</div>
+      <div class="fields-grid single" style="gap:16px;display:flex;flex-direction:column">
+
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">Numéro de téléphone</div>
+            <div class="option-desc">Bouton d'appel direct + enregistrement contact</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-tel" checked onchange="toggleField('tel')"><span class="slider"></span></label>
+        </div>
+        <div class="field" id="wrap-tel">
+          <label>Numéro (format international)</label>
+          <input type="text" id="f-tel" placeholder="+33 6 12 34 56 78" oninput="update()">
+        </div>
+
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">WhatsApp</div>
+            <div class="option-desc">Bouton de contact WhatsApp direct</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-wa" checked onchange="toggleField('wa')"><span class="slider"></span></label>
+        </div>
+        <div class="field" id="wrap-wa">
+          <label>Numéro WhatsApp (chiffres uniquement, sans espaces)</label>
+          <input type="text" id="f-wa" placeholder="33612345678" oninput="update()">
+        </div>
+
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">Email</div>
+            <div class="option-desc">Inclus dans la fiche contact enregistrée</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-email" onchange="toggleField('email')"><span class="slider"></span></label>
+        </div>
+        <div class="field hidden" id="wrap-email">
+          <label>Adresse email</label>
+          <input type="email" id="f-email" placeholder="jean.dupont@email.com" oninput="update()">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- INFOS COMPLÉMENTAIRES -->
+    <div class="form-section">
+      <div class="section-label">Informations affichées</div>
+      <div style="display:flex;flex-direction:column;gap:0">
+
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">Zone de service</div>
+            <div class="option-desc">Ex : Paris & Région parisienne</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-zone" checked onchange="toggleField('zone')"><span class="slider"></span></label>
+        </div>
+        <div class="field" id="wrap-zone" style="margin-bottom:20px">
+          <label>Zone</label>
+          <input type="text" id="f-zone" placeholder="Paris & Région parisienne" oninput="update()">
+        </div>
+
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">Langues parlées</div>
+            <div class="option-desc">Ex : Français · Anglais · Arabe</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-langues" checked onchange="toggleField('langues')"><span class="slider"></span></label>
+        </div>
+        <div class="field" id="wrap-langues" style="margin-bottom:20px">
+          <label>Langues</label>
+          <input type="text" id="f-langues" placeholder="Français · Anglais" oninput="update()">
+        </div>
+
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">Véhicule</div>
+            <div class="option-desc">Ex : Mercedes Classe E · Tesla Model S</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-vehicule" checked onchange="toggleField('vehicule')"><span class="slider"></span></label>
+        </div>
+        <div class="field" id="wrap-vehicule" style="margin-bottom:20px">
+          <label>Véhicule</label>
+          <input type="text" id="f-vehicule" placeholder="Mercedes Classe E" oninput="update()">
+        </div>
+
+        <div class="option-toggle">
+          <div class="option-info">
+            <div class="option-name">Disponibilités</div>
+            <div class="option-desc">Ex : 7j/7 · 24h/24</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="tog-dispo" checked onchange="toggleField('dispo')"><span class="slider"></span></label>
+        </div>
+        <div class="field" id="wrap-dispo">
+          <label>Disponibilités</label>
+          <input type="text" id="f-dispo" placeholder="7j/7 · 24h/24" oninput="update()">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TÉLÉCHARGEMENT -->
+    <div class="download-section">
+      <button class="btn-download" onclick="download()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Télécharger ma carte
+      </button>
+      <div class="download-note">Fichier HTML · Fonctionne sur tous les appareils<br>Partageable par lien, QR code ou directement via la plaque NFC</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function v(id) { return document.getElementById(id); }
+
+function toggleField(key) {
+  var tog = v('tog-' + key);
+  var wrap = v('wrap-' + key);
+  if (!wrap) return;
+  wrap.classList.toggle('hidden', !tog.checked);
+  // Masquer la ligne dans l'aperçu si applicable
+  var row = v('prev-row-' + key);
+  if (row) row.style.display = tog.checked ? 'flex' : 'none';
+  // Masquer les boutons si applicable
+  if (key === 'wa') v('prev-wa').style.display = tog.checked ? 'flex' : 'none';
+  if (key === 'tel') v('prev-call').style.display = tog.checked ? 'flex' : 'none';
+  update();
+}
+
+function update() {
+  var prenom  = v('f-prenom').value || 'Prénom';
+  var showNom = v('tog-nom') && v('tog-nom').checked;
+  var nom     = showNom ? (v('f-nom').value || 'Nom') : '';
+  v('prev-name').innerHTML = showNom ? (prenom + ' <em>' + nom + '</em>') : prenom;
+  v('prev-title').textContent = v('f-titre').value || 'Chauffeur privé · Île-de-France';
+  v('prev-zone').textContent    = v('f-zone').value    || 'Paris & Région parisienne';
+  v('prev-langues').textContent = v('f-langues').value || 'Français · Anglais';
+  v('prev-vehicule').textContent= v('f-vehicule').value|| 'Mercedes Classe E';
+  v('prev-dispo').textContent   = v('f-dispo').value   || '7j/7 · 24h/24';
+}
+
+function getVal(id, fallback) {
+  var el = v(id);
+  return (el && el.value.trim()) ? el.value.trim() : (fallback || '');
+}
+
+function isOn(key) { return v('tog-' + key) && v('tog-' + key).checked; }
+
+function download() {
+  var prenom  = getVal('f-prenom', 'Prénom');
+  var showNom = isOn('nom');
+  var nom     = showNom ? getVal('f-nom', '') : '';
+  var titre   = getVal('f-titre', 'Chauffeur privé · Île-de-France');
+  var tel     = getVal('f-tel', '');
+  var wa      = getVal('f-wa', '');
+  var email   = getVal('f-email', '');
+  var zone    = getVal('f-zone', 'Paris & Région parisienne');
+  var langues = getVal('f-langues', 'Français · Anglais');
+  var vehicule= getVal('f-vehicule', 'Mercedes Classe E');
+  var dispo   = getVal('f-dispo', '7j/7 · 24h/24');
+
+  var showTel     = isOn('tel') && tel;
+  var showWa      = isOn('wa') && wa;
+  var showEmail   = isOn('email') && email;
+  var showZone    = isOn('zone');
+  var showLangues = isOn('langues');
+  var showVehicule= isOn('vehicule');
+  var showDispo   = isOn('dispo');
+
+  var waNum = wa.replace(/\D/g,'');
+  var telHref = tel.replace(/\s/g,'');
+
+  var vcard = ['BEGIN:VCARD','VERSION:3.0',
+    'FN:' + prenom + ' ' + nom,
+    'N:' + nom + ';' + prenom + ';;;',
+    showTel ? 'TEL;TYPE=CELL:' + telHref : '',
+    showEmail ? 'EMAIL:' + email : '',
+    'TITLE:' + titre,
+    'ORG:NearDriver',
+    'END:VCARD'
+  ].filter(Boolean).join('\n');
+
+  var detailRows = '';
+  if (showZone)     detailRows += row('Zone', zone);
+  if (showLangues)  detailRows += row('Langues', langues);
+  if (showVehicule) detailRows += row('Véhicule', vehicule);
+  if (showDispo)    detailRows += row('Disponible', dispo);
+
+  var btns = '';
+  btns += btnContact(vcard);
+  if (showWa)  btns += btnWa(waNum);
+  if (showTel) btns += btnTel(telHref);
+
+  var html = buildHTML(prenom, nom, titre, btns, detailRows);
+
+  var filename = (prenom + (nom ? '-' + nom : '')).toLowerCase().replace(/\s/g,'-') + '-neardriver.html';
+  var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (isMobile) {
+    var w = window.open('', '_blank');
+    if (w) {
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      var info = w.document.createElement('div');
+      info.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c9a96e;color:#0e0c08;text-align:center;padding:12px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:500;letter-spacing:.15em;z-index:9999';
+      info.textContent = 'Appuyez sur ⎋ Partager → Enregistrer sous pour sauvegarder';
+      w.document.body.appendChild(info);
+    }
+  } else {
+    var blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+    var url  = URL.createObjectURL(blob);
+    var a    = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+}
+
+function row(label, val) {
+  return '<div class="detail-row"><span class="detail-label">' + label + '</span><div class="detail-divider"></div><span class="detail-value">' + val + '</span></div>';
+}
+
+function btnContact(vcard) {
+  var escaped = vcard.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+  return '<a class="btn btn-primary" href="#" onclick="saveContact(\'' + escaped + '\');return false;"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Enregistrer le contact</a>';
+}
+
+function btnWa(num) {
+  return '<a class="btn btn-ghost" href="https://wa.me/' + num + '" target="_blank"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Écrire sur WhatsApp</a>';
+}
+
+function btnTel(tel) {
+  return '<a class="btn btn-outline" href="tel:' + tel + '"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.07 6.07l1.16-1.16a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Appeler</a>';
+}
+
+function buildHTML(prenom, nom, titre, btns, details) {
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>' + prenom + (nom ? ' ' + nom : '') + ' · NearDriver</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet"><style>:root{--or:#c9a96e;--encre:#0e0c08;--texte:#f7f4ee;--subtexte:#c8c4b4;--or-pale:#e8d5a8}*{margin:0;padding:0;box-sizing:border-box}body{background:var(--encre);color:var(--texte);font-family:"Montserrat",sans-serif;font-weight:300;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}.card{width:100%;max-width:420px;position:relative}.card::before{content:"";display:block;width:48px;height:1px;background:var(--or);margin:0 auto 40px}.brand{text-align:center;margin-bottom:48px}.brand-name{font-size:9px;font-weight:500;letter-spacing:.35em;text-transform:uppercase;color:var(--or)}.brand-tagline{font-family:"Cormorant Garamond",serif;font-size:11px;font-weight:300;font-style:italic;color:var(--subtexte);margin-top:6px;letter-spacing:.08em}.identity{text-align:center;margin-bottom:52px}.driver-name{font-family:"Cormorant Garamond",serif;font-size:48px;font-weight:300;line-height:1.1;color:var(--texte);letter-spacing:.02em}.driver-name em{color:var(--or);font-style:italic}.driver-title{font-size:9px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;color:var(--subtexte);margin-top:16px}.divider{display:flex;align-items:center;gap:16px;margin:0 0 52px}.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(to right,transparent,#c9a96e40,transparent)}.divider-diamond{width:4px;height:4px;background:var(--or);transform:rotate(45deg);flex-shrink:0}.actions{display:flex;flex-direction:column;gap:12px;margin-bottom:48px}.btn{display:flex;align-items:center;justify-content:center;gap:12px;padding:18px 24px;border:1px solid;text-decoration:none;font-family:"Montserrat",sans-serif;font-size:9px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;transition:all .3s ease;cursor:pointer;background:none;width:100%}.btn-primary{background:var(--or);border-color:var(--or);color:var(--encre)}.btn-primary:hover{background:var(--or-pale);border-color:var(--or-pale)}.btn-ghost{background:transparent;border-color:#c9a96e40;color:var(--or)}.btn-ghost:hover{border-color:var(--or);background:#c9a96e08}.btn-outline{background:transparent;border-color:#f7f4ee20;color:var(--texte)}.btn-outline:hover{border-color:#f7f4ee60}.btn-icon{width:16px;height:16px;flex-shrink:0}.details{border-top:1px solid #c9a96e20;padding-top:40px;display:flex;flex-direction:column;gap:20px;margin-bottom:48px}.detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.detail-label{font-size:8px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--subtexte);white-space:nowrap}.detail-value{font-family:"Cormorant Garamond",serif;font-size:16px;font-weight:300;color:var(--texte);text-align:right}.detail-divider{flex:1;height:1px;background:#c9a96e15;align-self:center;min-width:12px}.footer{text-align:center}.footer-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border:1px solid #c9a96e20}.footer-dot{width:3px;height:3px;background:var(--or);border-radius:50%;flex-shrink:0}.footer-text{font-size:8px;font-weight:400;letter-spacing:.25em;text-transform:uppercase;color:var(--subtexte)}.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--or);color:var(--encre);padding:14px 28px;font-size:9px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;transition:transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;z-index:100}.toast.show{transform:translateX(-50%) translateY(0)}</style></head><body><div class="card"><div class="brand"><div class="brand-name">Near Driver</div><div class="brand-tagline">Votre chauffeur attitré · Your private driver</div></div><div class="identity"><div class="driver-name">' + prenom + ' <em>' + nom + '</em></div><div class="driver-title">' + titre + '</div></div><div class="divider"><div class="divider-diamond"></div></div><div class="actions">' + btns + '</div>' + (details ? '<div class="details">' + details + '</div>' : '') + '<div class="footer"><div class="footer-badge"><div class="footer-dot"></div><span class="footer-text">Contact direct · Zéro commission</span><div class="footer-dot"></div></div></div></div><div class="toast" id="toast">Contact enregistré</div><script>function saveContact(v){var b=new Blob([v.replace(/\\\\n/g,"\\n")],{type:"text/vcard"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download="contact.vcf";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);var t=document.getElementById("toast");t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2800)}<\/script></body></html>';
+}
+</script>
+</body>
+</html>
